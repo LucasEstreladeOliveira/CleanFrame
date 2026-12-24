@@ -7,7 +7,10 @@
   /* ---------- Bundled data ---------- */
   var ASSETS = 'assets/', ICONS = ASSETS + 'icons/', WP = ASSETS + 'wallpapers/';
   var CAP = 9, SCRIM_Y = 560;
-  var DOCK_MODES = { both: { tw: 288, th: 200, pitch: 296 }, text: { tw: 288, th: 104, pitch: 296 }, icons: { tw: 176, th: 144, pitch: 184 } };
+  var DOCK_MODES = { both: { tw: 288, th: 200, pitch: 296 }, text: { tw: 288, th: 104, pitch: 296 }, icons: { tw: 176, th: 144, pitch: 184 }, gallery: { tw: 144, th: 128, pitch: 168 } };
+  var GALLERY_DOCK_Y = 820, GALLERY_MAX = 9;
+  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var GRID_ROW = 240, GRID_COL = 344, COLS = 5;
   var ED_ROW = 80, ED_SEP = 56, ED_VIEW = 752, STRIP_PITCH = 188;
   var PH_TOP = 220, PH_PITCH = 128, PH_FULL = 5, PH_HEIGHT = 944, PH_COMPACT_TOP = 144, PH_COMPACT_PITCH = 88, PH_COMPACT_VISIBLE = 9;
@@ -49,9 +52,9 @@
   };
   var PRIVATE_FONTS = window.CleanFramePrivateFontIDs || [], fontMetrics = {}, unavailableFonts = {}, widthCache = {}, fontsReady = false;
   var LOOK_KEYS = ['bg', 'layout', 'apps', 'font', 'controls', 'focus', 'material'];
-  var LOOK_VALUES = { bg: ['dark', 'light', 'photo'], layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] };
+  var LOOK_VALUES = { bg: ['dark', 'light', 'photo'], layout: ['list', 'dock', 'gallery'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'] };
   var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
-  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
+  var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', list: 'List', dock: 'Dock', gallery: 'Gallery', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text' };
   var UTIL = { art: ['Art Mode', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
   var MSG = {
     leave: { title: 'Leave Home?', line: 'Open Samsung Home?', note: '', actions: [['stay', 'Stay'], ['samsung', 'Samsung Home']] }
@@ -62,6 +65,20 @@
     arrange: '<path d="M4 8.5h14M15 5.5l3 3-3 3M20 15.5H6M9 12.5l-3 3 3 3"/>',
     settings: '<path d="m9 3-.6 2.4-2 1.2L4 6l-2 3.5L3.8 11v2L2 14.5 4 18l2.4-.6 2 1.2L9 21h6l.6-2.4 2-1.2 2.4.6 2-3.5-1.8-1.5v-2L22 9.5 20 6l-2.4.6-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3.2"/>',
     home: '<path d="M4 11 12 4.5l8 6.5v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.2 4.4 4.4 0 0 0 7 18Z"/>',
+    partly: '<circle cx="8.5" cy="8" r="2.8"/><path d="M8.5 2.6v.8M3.1 8h.8M4.7 4.2l.6.6M12.3 4.2l-.6.6"/><path d="M8.5 19h8.5a3.5 3.5 0 0 0 .5-6.96A4.8 4.8 0 0 0 8.3 12.4 3.3 3.3 0 0 0 8.5 19Z"/>',
+    rain: '<path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.7 4.4 4.4 0 0 0 7 14.5Z"/><path d="m8.5 17.5-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>',
+    snow: '<path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.7 4.4 4.4 0 0 0 7 14.5Z"/><path d="M8.5 18h.01M12 19.5h.01M15.5 18h.01M10.2 21h.01M13.8 21h.01"/>',
+    storm: '<path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.7 4.4 4.4 0 0 0 7 14.5Z"/><path d="m12.8 14.5-2.3 3.2h3l-2.3 3.3"/>',
+    fog: '<path d="M5 8h14M3 12h18M6 16h12M9 20h6"/>',
+    prev: '<path d="M6 5h2.4v14H6zM19 5.5v13L9.5 12z"/>',
+    next: '<path d="M15.6 5H18v14h-2.4zM5 5.5v13L14.5 12z"/>',
+    play: '<path d="M8 5.5v13l11-6.5z"/>',
+    pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>',
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    pin: '<path d="M12 21s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
     undo: '<path d="M9 6 5 10l4 4"/><path d="M5 10h9.5a4.5 4.5 0 0 1 0 9H11"/>',
     check: '<path d="m5.5 12.5 4 4 9-9"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -91,7 +108,9 @@
     return fallback;
   }
   function lookOf(c) { return { bg: c.bg, wall: c.wall, layout: c.layout, apps: c.apps, font: c.font, controls: c.controls, focus: c.focus, material: c.material }; }
-  function materialApplies(c) { c = c || S.c; return c.bg === 'photo' && (c.layout === 'dock' || c.focus === 'glass'); }
+  function materialApplies(c) { c = c || S.c; return c.bg === 'photo' && c.layout !== 'gallery' && (c.layout === 'dock' || c.focus === 'glass'); }
+  /* Gallery is a Dock variant: always icon-only, with no glass material. */
+  function appsMode() { return S.c.layout === 'gallery' ? 'icons' : S.c.apps; }
   function derivedTheme() { return S.c.layout === 'list' ? 'list' : 'shore'; }
 
   /* ---------- Helpers ---------- */
@@ -314,6 +333,259 @@
   }
   function setHTML(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = html; } }
   function attrs(el, z, i, action) { el.setAttribute('data-z', z); el.setAttribute('data-i', String(i)); el.setAttribute('data-action', action); }
+
+  /* ---------- Weather (Gallery layout only) ----------
+     Real readings only: current conditions from Open-Meteo for the coordinates in weather-config.js.
+     A reading is cached for a few hours so a short outage keeps the last value; after that, or when
+     the data is invalid, the widget shows nothing. */
+  var WX_KEY = 'cleanframe.weather.v1', WX_FRESH = 30 * 60000, WX_STALE = 3 * 3600000, WX_RETRY = 5 * 60000, WX_TIMEOUT = 10000;
+  var WX_CODES = {
+    0: ['Clear skies', 'clear'], 1: ['Mostly clear', 'clear'], 2: ['Partly cloudy', 'partly'], 3: ['Overcast', 'cloud'],
+    45: ['Fog', 'fog'], 48: ['Freezing fog', 'fog'], 51: ['Light drizzle', 'rain'], 53: ['Drizzle', 'rain'], 55: ['Heavy drizzle', 'rain'],
+    56: ['Freezing drizzle', 'rain'], 57: ['Freezing drizzle', 'rain'], 61: ['Light rain', 'rain'], 63: ['Rain', 'rain'], 65: ['Heavy rain', 'rain'],
+    66: ['Freezing rain', 'rain'], 67: ['Freezing rain', 'rain'], 71: ['Light snow', 'snow'], 73: ['Snow', 'snow'], 75: ['Heavy snow', 'snow'],
+    77: ['Snow grains', 'snow'], 80: ['Light showers', 'rain'], 81: ['Showers', 'rain'], 82: ['Heavy showers', 'rain'],
+    85: ['Snow showers', 'snow'], 86: ['Heavy snow showers', 'snow'], 95: ['Thunderstorm', 'storm'], 96: ['Thunderstorm with hail', 'storm'],
+    97: ['Thunderstorm', 'storm'], 99: ['Thunderstorm with hail', 'storm']
+  };
+  var wx = { reading: null, cacheRead: false, loading: false, retryAt: 0 };
+  function weatherConfig() {
+    var c = window.CleanFrameWeather;
+    if (!c || c.enabled === false || typeof c.latitude !== 'number' || typeof c.longitude !== 'number') return null;
+    if (!isFinite(c.latitude) || !isFinite(c.longitude) || Math.abs(c.latitude) > 90 || Math.abs(c.longitude) > 180) return null;
+    return { place: typeof c.place === 'string' ? c.place.slice(0, 48) : '', lat: c.latitude, lon: c.longitude, units: c.units === 'fahrenheit' ? 'fahrenheit' : 'celsius' };
+  }
+  function weatherKey(cfg) { return cfg.lat + ',' + cfg.lon + ',' + cfg.units; }
+  function weatherValid(r, cfg) {
+    return !!r && typeof r.temp === 'number' && isFinite(r.temp) && r.temp >= -130 && r.temp <= 160 && typeof r.code === 'number' && !!WX_CODES[r.code]
+      && typeof r.at === 'number' && r.at <= Date.now() + 60000 && r.key === weatherKey(cfg);
+  }
+  function readWeatherCache(cfg) {
+    try {
+      var r = JSON.parse(localStorage.getItem(WX_KEY));
+      return weatherValid(r, cfg) && Date.now() - r.at < WX_STALE ? r : null;
+    } catch (e) { return null; }
+  }
+  function writeWeatherCache(r) { try { localStorage.setItem(WX_KEY, JSON.stringify(r)); } catch (e) { /* the reading still shows this session */ } }
+  function weatherShown() {
+    var cfg = weatherConfig();
+    return cfg && weatherValid(wx.reading, cfg) && Date.now() - wx.reading.at < WX_STALE ? wx.reading : null;
+  }
+  function parseWeather(xhr, cfg) {
+    var data, c, r;
+    if (xhr.status !== 200) return null;
+    try { data = JSON.parse(xhr.responseText); } catch (e) { return null; }
+    c = data && data.current;
+    if (!c || typeof c.temperature_2m !== 'number' || typeof c.weather_code !== 'number') return null;
+    r = { temp: c.temperature_2m, code: c.weather_code, day: c.is_day === 0 ? 0 : 1, at: Date.now(), key: weatherKey(cfg) };
+    return weatherValid(r, cfg) ? r : null;
+  }
+  function ensureWeather() {
+    var cfg = weatherConfig(), xhr, done;
+    if (!cfg || wx.loading || document.hidden || Date.now() < wx.retryAt) return;
+    if (!wx.cacheRead) { wx.cacheRead = true; wx.reading = readWeatherCache(cfg); }
+    if (wx.reading && wx.reading.key === weatherKey(cfg) && Date.now() - wx.reading.at < WX_FRESH) return;
+    wx.loading = true;
+    function finish(r) {
+      if (done) return;
+      done = true; wx.loading = false;
+      if (r) { wx.reading = r; wx.retryAt = 0; writeWeatherCache(r); } else wx.retryAt = Date.now() + WX_RETRY;
+      if (S.stack && (top().id === 'home' || isSettingsDetail(top()))) renderCaption(top(), homeState(top()));
+    }
+    try {
+      xhr = new XMLHttpRequest();
+      xhr.open('GET', 'https://api.open-meteo.com/v1/forecast?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,weather_code,is_day&temperature_unit=' + cfg.units + '&timezone=auto', true);
+      xhr.timeout = WX_TIMEOUT;
+      xhr.onload = function () { finish(parseWeather(xhr, cfg)); };
+      xhr.onerror = xhr.ontimeout = xhr.onabort = function () { finish(null); };
+      xhr.send();
+    } catch (e) { finish(null); }
+  }
+  function weatherHtml() {
+    var r = weatherShown(), cfg = weatherConfig(), info, kind;
+    if (!r || !cfg) return '';
+    info = WX_CODES[r.code];
+    kind = info[1] === 'clear' ? (r.day ? 'sun' : 'moon') : info[1] === 'partly' && !r.day ? 'cloud' : info[1];
+    return '<span class="cap-rule"></span><span class="cap-weather">' + icon(kind) + '<span>' + Math.round(r.temp) + '°' + (cfg.units === 'fahrenheit' ? 'F' : 'C') + '</span>'
+      + '<span class="cap-dot" aria-hidden="true">·</span><span>' + esc(info[0]) + '</span></span>'
+      + (cfg.place ? '<span class="cap-place">' + icon('pin') + '<span>' + esc(cfg.place) + '</span></span>' : '');
+  }
+
+  /* ---------- Spotify now playing (Gallery only) ----------
+     Reads the playback state and sends previous, play/pause and next through the Spotify Web API.
+     The refresh token comes from assets/spotify-local.js, which scripts/spotify-auth.py writes into
+     the package from .local/ and which is never committed. Nothing is shown without a real reading. */
+  var SP_KEY = 'cleanframe.spotify.v1', SP_TIMEOUT = 10000, SP_PLAYING = 4000, SP_QUIET = 10000, SP_BACKOFF = 30000, SP_NOTE = 4000;
+  var sp = { token: '', tokenStatus: 0, expires: 0, loading: false, timer: 0, view: null, auth: false, note: '', noteTimer: 0, busy: false, tokenCbs: null };
+  function spConfig() {
+    var c = window.CleanFrameSpotify;
+    if (!c || c.enabled !== true || typeof c.clientId !== 'string' || !/^[A-Za-z0-9]{16,64}$/.test(c.clientId)) return null;
+    if (typeof c.refreshToken !== 'string' || !/^[A-Za-z0-9_.\-]{20,512}$/.test(c.refreshToken)) return null;
+    return c;
+  }
+  function spRefreshToken(c) {
+    var saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(SP_KEY) || 'null');
+      if (saved && saved.client === c.clientId && saved.from === c.refreshToken && typeof saved.token === 'string' && /^[A-Za-z0-9_.\-]{20,512}$/.test(saved.token)) return saved.token;
+    } catch (e) {}
+    return c.refreshToken;
+  }
+  function spSaveRefresh(c, token) {
+    try { localStorage.setItem(SP_KEY, JSON.stringify({ client: c.clientId, from: c.refreshToken, token: token })); } catch (e) {}
+  }
+  function spHttp(method, url, headers, body, cb) {
+    var xhr, done = false;
+    function finish(status, text, retry) {
+      var json = null;
+      if (done) return;
+      done = true;
+      if (text) { try { json = JSON.parse(text); } catch (e) { json = null; } }
+      cb(status, json, retry);
+    }
+    try {
+      xhr = new XMLHttpRequest();
+      xhr.open(method, url, true);
+      xhr.timeout = SP_TIMEOUT;
+      Object.keys(headers).forEach(function (name) { xhr.setRequestHeader(name, headers[name]); });
+      xhr.onload = function () { finish(xhr.status, xhr.responseText, Number(xhr.getResponseHeader('Retry-After')) || 0); };
+      xhr.onerror = xhr.ontimeout = xhr.onabort = function () { finish(0, '', 0); };
+      xhr.send(body);
+    } catch (e) { finish(0, '', 0); }
+  }
+  /* cb(null, token) | cb('auth') | cb('net') */
+  function spToken(cb) {
+    var c = spConfig();
+    if (!c) { cb('auth'); return; }
+    if (sp.token && Date.now() < sp.expires - 30000) { cb(null, sp.token); return; }
+    if (sp.tokenCbs) { sp.tokenCbs.push(cb); return; }
+    sp.tokenCbs = [cb];
+    spHttp('POST', 'https://accounts.spotify.com/api/token', { 'Content-Type': 'application/x-www-form-urlencoded' },
+      'grant_type=refresh_token&client_id=' + encodeURIComponent(c.clientId) + '&refresh_token=' + encodeURIComponent(spRefreshToken(c)), function (status, json) {
+        var waiting = sp.tokenCbs, err = null;
+        sp.tokenCbs = null; sp.tokenStatus = status;
+        if (status === 200 && json && typeof json.access_token === 'string' && json.access_token) {
+          sp.token = json.access_token; sp.expires = Date.now() + (Number(json.expires_in) > 0 ? Number(json.expires_in) : 3600) * 1000;
+          if (typeof json.refresh_token === 'string' && /^[A-Za-z0-9_.\-]{20,512}$/.test(json.refresh_token)) spSaveRefresh(c, json.refresh_token);
+          sp.auth = false;
+        } else { sp.token = ''; err = status === 400 || status === 401 ? 'auth' : 'net'; }
+        waiting.forEach(function (fn) { fn(err, sp.token); });
+      });
+  }
+  /* cb(status, json, retryAfterSeconds); status 0 is a network failure and -1 an expired sign-in. */
+  function spApi(method, path, cb, again) {
+    spToken(function (err, token) {
+      if (err) { cb(err === 'auth' ? -1 : 0, null, 0); return; }
+      spHttp(method, 'https://api.spotify.com/v1' + path, { Authorization: 'Bearer ' + token }, undefined, function (status, json, retry) {
+        if (status === 401 && !again) { sp.token = ''; spApi(method, path, cb, true); return; }
+        cb(status === 401 ? -1 : status, json, retry);
+      });
+    });
+  }
+  function spText(value, max) { return typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, max) : ''; }
+  function spCover(images) {
+    var best = '', fit = 0;
+    if (!Array.isArray(images)) return '';
+    images.forEach(function (im) {
+      var w = im && Number(im.width) || 0;
+      if (!im || typeof im.url !== 'string' || !/^https:\/\/[a-z0-9.\-]+\.(scdn\.co|spotifycdn\.com)\/[A-Za-z0-9\/_.\-]{1,200}$/.test(im.url)) return;
+      /* Prefer the smallest image that is still sharp at 168px on a 4K panel. */
+      if (!best || (w >= 300 && (fit < 300 || w < fit)) || (w < 300 && fit < 300 && w > fit)) { best = im.url; fit = w; }
+    });
+    return best;
+  }
+  /* Returns a view for a valid reading, or null. An idle account is a valid reading with no track. */
+  function spParse(status, json) {
+    var item, view, artists;
+    if (status === 204) return { idle: true };
+    if (status !== 200 || !json || typeof json !== 'object') return null;
+    item = json.item;
+    if (json.currently_playing_type === 'ad') return { playing: json.is_playing === true, title: 'Advertisement', artist: '', album: '', cover: '' };
+    if (!item || typeof item !== 'object') return { idle: true };
+    view = { playing: json.is_playing === true, title: spText(item.name, 160), artist: '', album: '', cover: '' };
+    if (!view.title) return null;
+    if (Array.isArray(item.artists)) {
+      artists = item.artists.map(function (a) { return a && spText(a.name, 80); }).filter(Boolean);
+      view.artist = artists.slice(0, 3).join(', ');
+    }
+    if (item.album && typeof item.album === 'object') { view.album = spText(item.album.name, 160); view.cover = spCover(item.album.images); }
+    else if (item.show && typeof item.show === 'object') {
+      view.album = spText(item.show.name, 160); view.cover = spCover(item.show.images);
+      if (!view.artist) view.artist = spText(item.show.publisher, 80);
+    }
+    return view;
+  }
+  function spActive() { return !!spConfig() && S.stack && S.c.layout === 'gallery' && top().id === 'home' && !document.hidden; }
+  function spShown() { return !!sp.view && !!spConfig(); }
+  function spControls() { return spShown() && !sp.view.notice; }
+  function spSchedule(ms) { clearTimeout(sp.timer); sp.timer = setTimeout(spPoll, ms); }
+  function spProblem(status) {
+    if (sp.tokenStatus && sp.tokenStatus !== 200) return ['Spotify sign-in failed (' + sp.tokenStatus + ')', 'Run scripts/spotify-auth.py and reinstall'];
+    if (status === 0) return ['Cannot reach Spotify', 'Check the TV network and the app permissions'];
+    if (status === 403) return ['Spotify refused access (403)', 'Add your account under User Management'];
+    if (status === 429) return ['Spotify is busy (429)', 'Trying again shortly'];
+    return ['Spotify error (' + status + ')', 'Trying again shortly'];
+  }
+  function spPoll() {
+    sp.timer = 0;
+    if (!spActive() || sp.loading) return;
+    sp.loading = true;
+    spApi('GET', '/me/player?additional_types=episode', function (status, json, retry) {
+      var view = status === -1 ? null : spParse(status, json), wait;
+      sp.loading = false;
+      if (status === -1) { sp.auth = true; sp.view = { notice: ['Reconnect Spotify', 'Run scripts/spotify-auth.py and reinstall'] }; wait = SP_BACKOFF; }
+      else if (view) { sp.view = view; wait = view.playing ? SP_PLAYING : SP_QUIET; }
+      else {
+        wait = status === 429 ? Math.max(SP_BACKOFF, retry * 1000) : SP_BACKOFF;
+        /* Keep a good reading on screen through a blip; with none, say why instead of hiding. */
+        if (!sp.view || sp.view.notice) sp.view = { notice: spProblem(status) };
+      }
+      if (S.stack && sp.view && (top().id === 'home' || isSettingsDetail(top()))) render();
+      spSchedule(wait);
+    });
+  }
+  function ensureSpotify() { if (spActive() && !sp.timer && !sp.loading) spPoll(); }
+  function spNote(text) {
+    sp.note = text; clearTimeout(sp.noteTimer);
+    sp.noteTimer = setTimeout(function () { sp.note = ''; if (S.stack) render(); }, SP_NOTE);
+  }
+  function spCommand(kind) {
+    var playing, req;
+    if (!spControls() || sp.busy) return;
+    playing = !!sp.view.playing;
+    req = kind === 'previous' ? ['POST', '/me/player/previous'] : kind === 'next' ? ['POST', '/me/player/next'] : playing ? ['PUT', '/me/player/pause'] : ['PUT', '/me/player/play'];
+    sp.busy = true;
+    spApi(req[0], req[1], function (status) {
+      sp.busy = false;
+      if (status >= 200 && status < 300) {
+        if (kind === 'toggle' && sp.view && !sp.view.idle) sp.view.playing = !playing;
+        clearTimeout(sp.timer); sp.timer = 0;
+        sp.timer = setTimeout(spPoll, 700);
+      } else if (status === 403) spNote('Controls need Spotify Premium');
+      else if (status === 404) spNote('Open Spotify on a device first');
+      else if (status === 429) spNote('Spotify is busy, try again');
+      else spNote(status === -1 ? 'Spotify sign-in expired' : 'Spotify did not respond');
+      if (S.stack) render();
+    });
+    if (S.stack) render();
+  }
+  var SP_BUTTONS = [['previous', 'prev', 'Previous'], ['toggle', 'play', 'Play or pause'], ['next', 'next', 'Next']];
+  function spotifyHtml(hs) {
+    var v = sp.view, focus = hs.zone === 'media' ? hs.m : -1, status, buttons = '';
+    if (!spShown()) return '';
+    if (v.notice) return '<div class="sp-body"><span class="sp-label">' + icon('music') + '<span>Spotify</span></span><span class="sp-title">' + esc(v.notice[0]) + '</span><span class="sp-artist">' + esc(v.notice[1]) + '</span></div>';
+    status = sp.note || (v.idle ? 'Nothing playing' : v.playing ? 'Now playing' : 'Paused');
+    SP_BUTTONS.forEach(function (b, i) {
+      var name = b[0] === 'toggle' ? (v.playing ? 'Pause' : 'Play') : b[2];
+      buttons += '<button type="button" tabindex="-1" class="sp-btn sp-' + b[0] + (i === focus ? ' is-focus' : '') + (sp.busy ? ' is-busy' : '') + '" data-z="media" data-i="' + i + '" data-action="spotify.' + b[0] + '" aria-label="' + name + '">'
+        + icon(b[0] === 'toggle' ? (v.playing ? 'pause' : 'play') : b[1]) + '</button>';
+    });
+    return '<div class="sp-art">' + (v.cover ? '<img class="sp-cover" alt="" src="' + esc(v.cover) + '">' : '<span class="sp-blank">' + icon('music') + '</span>') + '</div>'
+      + '<div class="sp-body"><span class="sp-label' + (sp.note ? ' is-note' : '') + '">' + icon('music') + '<span>' + esc(status) + '</span></span>'
+      + (v.idle ? '<span class="sp-title">Spotify</span><span class="sp-artist">Start playing on any device</span>' : '<span class="sp-title">' + esc(v.title) + '</span><span class="sp-artist">' + esc(v.artist) + '</span><span class="sp-album">' + esc(v.album) + '</span>')
+      + '<div class="sp-controls">' + buttons + '</div></div>';
+  }
+  function spAction(i) { spCommand(SP_BUTTONS[i] ? SP_BUTTONS[i][0] : ''); }
 
   /* ---------- Saved preferences ---------- */
   function safeId(id) { return typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,160}$/.test(id) && ['constructor', 'prototype', '__proto__'].indexOf(id) < 0; }
@@ -539,17 +811,29 @@
     key: function (t, k) {
       var f = t.f, h = S.c.home, U = utils(), x = axes(), i = ensureSel();
       if (S.c.layout === 'list') { listHomeKey(t, k, i, U); return; }
+      if (f.zone === 'media' && spControls()) {
+        f.m = clamp(f.m || 0, 0, SP_BUTTONS.length - 1);
+        if (k === 'left' && f.m > 0) f.m--;
+        else if (k === 'right' && f.m < SP_BUTTONS.length - 1) f.m++;
+        else if (k === 'up') { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
+        else if (k === 'down' || k === 'back') f.zone = 'apps';
+        else if (k === 'ok') spAction(f.m);
+        return;
+      }
+      if (f.zone === 'media') f.zone = 'apps';
       if (f.zone === 'util') {
         f.u = clamp(f.u, 0, U.length - 1);
         if (k === x.prev && f.u > 0) f.u--;
         else if (k === x.next && f.u < U.length - 1) f.u++;
+        else if (k === x.inn && S.c.layout === 'gallery' && spControls()) { f.zone = 'media'; f.m = 1; }
         else if (k === x.inn || k === 'back') f.zone = 'apps';
         else if (k === 'ok') { S.lastUtil = f.u; utilAction(U[f.u]); return; }
         S.lastUtil = f.u;
         return;
       }
       f.zone = 'apps';
-      if (k === x.out) { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
+      if (k === x.out && S.c.layout === 'gallery' && spControls()) { f.zone = 'media'; f.m = 1; }
+      else if (k === x.out) { f.zone = 'util'; f.u = clamp(S.lastUtil, 0, U.length - 1); }
       else if (k === 'back') openMessage('leave');
       else if (!h.length) { if (k === 'ok') addAppsRoute(); }
       else if (k === x.prev && i > 0) setSel(h[i - 1]);
@@ -558,6 +842,7 @@
     },
     point: function (t, z, i) {
       if (z === 'util') { t.f.zone = 'util'; t.f.u = i; S.lastUtil = i; }
+      else if (z === 'media') { if (!spControls()) return; t.f.zone = 'media'; t.f.m = i; }
       else if (z === 'app') { t.f.zone = 'apps'; setSel(S.c.home[i]); }
       else if (z === 'empty') t.f.zone = 'apps';
       else return;
@@ -851,7 +1136,7 @@
       label: axis === 'font' ? FONTS[value].name : axis === 'mode' ? MODES.filter(function (m) { return m.id === value; })[0].name : value === 'both' ? 'Both' : VALUE_NAMES[value] };
   }
   function detailSections(t) {
-    var flat = S.c.bg !== 'photo', inactive = !materialApplies();
+    var flat = S.c.bg !== 'photo', gallery = S.c.layout === 'gallery', inactive = !materialApplies();
     function options(axis, values, disabled) { return values.map(function (value) { return choice(axis, value, disabled); }); }
     if (t.group === 'background') return [
       { id: 'bg', title: 'Background type', items: options('bg', ['photo', 'light', 'dark']) },
@@ -859,15 +1144,16 @@
       { id: 'rotation', title: 'Rotation', items: [{ action: 'background.rotation', label: mode().name, disabled: flat }], reason: flat ? 'Choose Photo to use wallpaper and rotation.' : '' }
     ];
     if (t.group === 'layout') return [
-      { id: 'layout', title: 'Layout', horizontal: true, items: options('layout', ['list', 'dock']) },
-      { id: 'apps', title: 'App display', horizontal: true, items: options('apps', ['text', 'icons', 'both']) },
+      { id: 'layout', title: 'Layout', horizontal: true, items: options('layout', ['list', 'dock', 'gallery']) },
+      { id: 'apps', title: 'App display', horizontal: true, items: options('apps', ['text', 'icons', 'both'], gallery),
+        reason: gallery ? 'Gallery always shows icons only.' : '' },
       { id: 'controls', title: 'Home controls', horizontal: true, items: options('controls', ['text', 'icons', 'both']) }
     ];
     if (t.group === 'typography') return [{ id: 'font', title: '', items: options('font', LOOK_VALUES.font) }];
     if (t.group === 'focus') return [
-      { id: 'focus', title: 'Focus style', horizontal: true, items: options('focus', ['type', 'glass']) },
+      { id: 'focus', title: 'Focus style', horizontal: true, items: options('focus', ['type', 'glass']), reason: gallery ? 'Gallery uses its own thin outline for focus.' : '' },
       { id: 'material', title: 'Material', horizontal: true, items: options('material', ['soft', 'frost', 'tint'], inactive),
-        reason: inactive ? flat ? 'Materials are available with a Photo background.' : 'Choose Glass focus or the Dock layout to use materials.' : '' }
+        reason: inactive ? flat ? 'Materials are available with a Photo background.' : gallery ? 'Gallery has no material; its icons sit directly on the photo.' : 'Choose Glass focus or the Dock layout to use materials.' : '' }
     ];
     if (t.group === 'rotation') return [{ id: 'mode', title: '', items: options('mode', MODES.map(function (m) { return m.id; }), flat),
       reason: flat ? 'Choose Photo in Background to use rotation.' : 'Timed changes pause while Settings or another panel is open.' }];
@@ -979,7 +1265,7 @@
 
   /* ---------- Rendering ---------- */
   var $ = function (id) { return document.getElementById(id); };
-  var stage = $('stage'), homeEl = $('home'), caption = $('caption'), utilsEl = $('utils');
+  var stage = $('stage'), homeEl = $('home'), caption = $('caption'), greeting = $('greeting'), utilsEl = $('utils');
   var utilFocusLabel = $('utilFocusLabel'), utilFocusKey = '', appFocusName = $('appFocusName');
   var dock = $('dock'), shelf = $('shelf'), track = $('track'), plate = $('plate'), matScrim = $('matScrim'), dockEmpty = $('dockEmpty');
   var cueL = $('cueL'), cueR = $('cueR'), dockAction = $('dockAction');
@@ -1022,7 +1308,7 @@
   function render() {
     var t = top(), sheet = !!V[t.id].sheet, shown = wall(S.shown ? S.shown.wall : S.c.wall), palette = ADAPTIVE_INK[shown.id];
     var adaptive = applyAdaptiveInk(palette), tr = adaptive && palette.tr ? palette.tr.pol : shown.ut.tr, br = adaptive && palette.br ? palette.br.pol : shown.ut.br;
-    stage.className = 'stage bg-' + S.c.bg + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
+    stage.className = 'stage bg-' + S.c.bg + ' l-' + S.c.layout + (S.c.layout === 'gallery' ? ' l-dock' : '') + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + appsMode() + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + shown.tone + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (!adaptive && shown.clockInk ? ' has-clock-ink' : '') + (!adaptive && shown.dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
     if (!adaptive && shown.clockInk) stage.style.setProperty('--clock-ink', shown.clockInk);
     else stage.style.removeProperty('--clock-ink');
     if (!adaptive && shown.dockClockInk) stage.style.setProperty('--dock-clock-ink', shown.dockClockInk);
@@ -1044,9 +1330,9 @@
   }
 
   function homeState(t) {
-    var h = S.c.home, hs = { mode: 'browse', zone: null, i: Math.max(0, ensureSel()), u: -1, lifted: false, from: -1, arr: null, items: h.map(function (id) { return { key: id, kind: 'app', id: id }; }) };
+    var h = S.c.home, hs = { mode: 'browse', zone: null, m: 0, i: Math.max(0, ensureSel()), u: -1, lifted: false, from: -1, arr: null, items: h.map(function (id) { return { key: id, kind: 'app', id: id }; }) };
     if (isSettingsDetail(t)) hs.zone = 'preview';
-    else if (t.id === 'home') { hs.zone = t.f.zone; hs.u = t.f.u; }
+    else if (t.id === 'home') { hs.zone = t.f.zone === 'media' && !spControls() ? 'apps' : t.f.zone; hs.u = t.f.u; hs.m = t.f.m || 0; }
     return hs;
   }
 
@@ -1054,6 +1340,8 @@
     var hs = homeState(t);
     renderCaption(t, hs);
     renderUtils(hs);
+    renderGreeting(hs);
+    renderSpotify(hs);
     if (S.c.layout === 'list') renderList(hs);
     else { photoMode = null; renderDock(hs); }
     renderAppFocusName(hs);
@@ -1068,12 +1356,31 @@
     if (!metrics || !metrics.digitCell) return text;
     return text.replace(/[0-9]/g, function (digit) { return '<span class="clock-digit">' + digit + '</span>'; });
   }
+  function dateText(d) { return WEEKDAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function greetingText(d) { var h = d.getHours(); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
   function renderCaption(t, hs) {
-    var html = '<span class="clock">' + clockHtml() + '</span>';
-    if (S.c.apps !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id, false).size < 88 || photoLabel(hs.items[hs.i].id, false).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
+    var d = new Date(), html = '<span class="clock">' + clockHtml() + '</span>';
+    if (S.c.layout === 'gallery') {
+      ensureWeather();
+      html = '<span class="cap-date">' + dateText(d) + '</span><span class="clock">' + clockHtml() + '<span class="ampm">' + (d.getHours() < 12 ? 'AM' : 'PM') + '</span></span>' + weatherHtml();
+    }
+    if (appsMode() !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id, false).size < 88 || photoLabel(hs.items[hs.i].id, false).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
     setHTML(caption, html);
   }
 
+  /* Gallery only. Computed from the TV's local time; it yields to the controls while they have focus. */
+  function renderGreeting(hs) {
+    var on = S.c.layout === 'gallery' && hs.mode === 'browse' && hs.zone !== 'util' && hs.zone !== 'ctl';
+    greeting.textContent = on ? greetingText(new Date()) : '';
+    greeting.className = 'greeting' + (on ? ' is-on' : '');
+  }
+  function renderSpotify(hs) {
+    var el = document.getElementById('spotify'), on;
+    if (S.c.layout === 'gallery') ensureSpotify();
+    on = S.c.layout === 'gallery' && spShown();
+    el.className = 'spotify' + (on ? ' is-on' : '') + (on && sp.view.notice ? ' is-auth' : '');
+    setHTML(el, on ? spotifyHtml(hs) : '');
+  }
   function utilBtn(z, i, action, inner, extra, name) {
     return '<button type="button" tabindex="-1" class="u' + (extra || '') + '" data-z="' + z + '" data-i="' + i + '" data-action="' + action + '" aria-label="' + esc(name) + '"><span class="u-content">' + inner + '</span></button>';
   }
@@ -1110,7 +1417,7 @@
   }
   function renderUtilityLens(button, iconsOnly) {
     var r, label, sr, scale, x, y, width, key, el;
-    if (!button || S.c.focus !== 'glass') {
+    if (!button || S.c.focus !== 'glass' || S.c.layout === 'gallery') {
       utPlates.forEach(function (plateEl) { plateEl.className = 'ph-plate ut-lens is-outgoing'; });
       utPlateKey = null;
       return;
@@ -1140,7 +1447,7 @@
   }
   function renderAppFocusName(hs) {
     var it = hs.items[hs.i], width, x, y, placement;
-    if (S.c.apps !== 'icons' || hs.mode !== 'browse' || hs.zone !== 'apps' || !it) { appFocusName.className = 'app-focus-name'; return; }
+    if (appsMode() !== 'icons' || hs.mode !== 'browse' || hs.zone !== 'apps' || !it) { appFocusName.className = 'app-focus-name'; return; }
     appFocusName.textContent = app(it.id).name;
     width = Math.min(S.c.layout === 'list' ? 1056 : 1640, Math.ceil(textWidth(app(it.id).name, S.c.layout === 'list' ? 40 : 36, 500, -.6, 'primary') + 8));
     appFocusName.style.width = width + 'px';
@@ -1148,18 +1455,18 @@
       x = 280; placement = phFields[photoPlateIndex]._placement;
       y = placement.y + placement.height / 2 - 24;
     } else {
-      x = clamp(dockAnchorCenter - width / 2, 140, 1780 - width); y = 932;
+      x = clamp(dockAnchorCenter - width / 2, 140, 1780 - width); y = S.c.layout === 'gallery' ? GALLERY_DOCK_Y + 16 + DOCK_MODES.gallery.th + 12 : 932;
     }
     appFocusName.style.left = x + 'px'; appFocusName.style.top = (y + fontShift('primary', S.c.layout === 'list' ? 40 : 36)) + 'px';
     appFocusName.className = 'app-focus-name is-on';
   }
 
   function dockGeom(n) {
-    var m = DOCK_MODES[S.c.apps], vis = Math.max(1, Math.min(5, n)), shelfW = vis * m.pitch - 8, w = shelfW + 32;
-    var broad = S.geom === 'broad' && n > 5;
+    var gallery = S.c.layout === 'gallery', m = DOCK_MODES[gallery ? 'gallery' : S.c.apps], vis = Math.max(1, Math.min(gallery ? GALLERY_MAX : 5, n)), shelfW = vis * m.pitch - 8, w = shelfW + 32;
+    var broad = !gallery && S.geom === 'broad' && n > 5;
     if (n < 0) { w = 912; shelfW = 880; }
     else if (broad) { w = 1728; shelfW = 1696; }
-    return { x: Math.round((1920 - w) / 2), y: 908 - m.th - 32, h: m.th + 32, w: w, shelf: shelfW, vis: vis, broad: broad, empty: n < 0, tw: m.tw, th: m.th, pitch: m.pitch };
+    return { x: Math.round((1920 - w) / 2), y: gallery ? GALLERY_DOCK_Y : 908 - m.th - 32, h: m.th + 32, w: w, shelf: shelfW, vis: vis, broad: broad, empty: n < 0, tw: m.tw, th: m.th, pitch: m.pitch };
   }
   /* Five centred: the window moves one tile when focus passes an edge. Broad: keep a
      148px glimpse of the neighbour, as the current dock does. */
@@ -1183,15 +1490,16 @@
     var a, body;
     if (it.kind === 'add') return '<span class="add">' + icon('plus') + '</span><span class="label">' + (full ? 'Home is full' : 'Add app') + '</span>';
     a = app(it.id);
-    body = S.c.apps === 'text' ? '' : appMark(a, S.c.apps === 'icons' ? 136 : 120, S.c.apps === 'icons' ? 88 : 72, S.c.apps === 'icons' ? 72 : 58);
-    return body + (S.c.apps === 'icons' ? '' : '<span class="label" style="font-size:' + dockLabelSize(a.id) + 'px;top:' + ((S.c.apps === 'text' ? 28 : 128) + fontShift('primary', dockLabelSize(a.id))) + 'px"><span class="label-ink">' + esc(a.name) + '</span></span>') + '<span class="nudge nudge-l">' + icon('left') + '</span><span class="nudge nudge-r">' + icon('right') + '</span>';
+    var mode = appsMode();
+    body = mode === 'text' ? '' : appMark(a, mode === 'icons' ? 136 : 120, mode === 'icons' ? 88 : 72, mode === 'icons' ? 72 : 58);
+    return body + (mode === 'icons' ? '' : '<span class="label" style="font-size:' + dockLabelSize(a.id) + 'px;top:' + ((mode === 'text' ? 28 : 128) + fontShift('primary', dockLabelSize(a.id))) + 'px"><span class="label-ink">' + esc(a.name) + '</span></span>') + '<span class="nudge nudge-l">' + icon('left') + '</span><span class="nudge nudge-r">' + icon('right') + '</span>';
   }
   /* A wide label can reach the shelf before its icon. Check the rendered icon box,
      including during the track's 180ms transition, so both disappear together. */
   function syncDockEdges() {
     var broad = S.c.layout === 'dock' && S.geom === 'broad', clip = shelf.getBoundingClientRect(), changes = [];
     Array.prototype.forEach.call(track.querySelectorAll('.tile'), function (tile) {
-      var content = tile.querySelector(S.c.apps === 'text' ? '.label-ink' : '.mark'), r = content ? content.getBoundingClientRect() : null;
+      var content = tile.querySelector(appsMode() === 'text' ? '.label-ink' : '.mark'), r = content ? content.getBoundingClientRect() : null;
       var outside = broad && r && (r.right <= clip.left || r.left >= clip.right);
       var cls = tile.className.replace(/\s+is-outside-icon/g, '') + (outside ? ' is-outside-icon' : '');
       if (tile.className !== cls) changes.push({ tile: tile, cls: cls });
@@ -1209,7 +1517,7 @@
     var items = hs.items, n = items.length, empty = hs.mode !== 'arrange' && !n, g = dockGeom(empty ? -1 : n);
     var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), off = empty ? 0 : dockOffset(n, anchor, g);
     var full = hs.arr ? live(hs.arr.slots).length >= CAP : false, ns = hs.arr ? hs.arr.slots.length : n;
-    var tileFocus = hs.zone === 'apps' || hs.zone === 'tiles', tileSel = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview';
+    var tileFocus = hs.zone === 'apps' || hs.zone === 'tiles', tileSel = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview' || hs.zone === 'media';
     var focusItem = items[anchor], s, ax, label, width;
 
     dock.className = 'dock' + (empty ? ' is-empty' : '');
@@ -1227,7 +1535,7 @@
     keyed(track, empty ? [] : items, function (el, it, i) {
       var a = it.id ? app(it.id) : null, left = i * g.pitch, focus = tileFocus && i === anchor, sel = tileSel && i === anchor;
       var lifted = hs.lifted && i === anchor, partial = g.broad && (left - off < -1 || left + g.tw - off > g.shelf + 1);
-      setContent(el, it.kind + '|' + (it.id || '') + '|' + (it.id ? dockLabelSize(it.id) : full) + '|' + S.c.bg + '|' + S.c.apps + '|' + homeFont(), '<span class="tile-content">' + dockTileHtml(it, full) + '</span>');
+      setContent(el, it.kind + '|' + (it.id || '') + '|' + (it.id ? dockLabelSize(it.id) : full) + '|' + S.c.bg + '|' + appsMode() + '|' + homeFont(), '<span class="tile-content">' + dockTileHtml(it, full) + '</span>');
       el.className = 'tile k-' + it.kind + (focus ? ' is-focus' : '') + (sel ? ' is-sel' : '') + (lifted ? ' is-lifted' : '') + (partial ? ' is-partial' : '')
         + (a && !a.mark ? ' is-text' : '') + (it.kind === 'add' && full ? ' is-full' : '') + (it.kind === 'app' && S.press === it.id ? ' is-press' : '')
         + (lifted && i === 0 ? ' no-l' : '') + (lifted && i >= ns - 1 ? ' no-r' : '');
