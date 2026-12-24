@@ -27,3 +27,8 @@ PP*.woff2
 /explorations/
 /docs/research/
 /docs/articles/
+
+# Tizen's local build state (absolute paths on this machine)
+.tizen-rds/
+# a build's copy of the Spotify sign-in (app/assets/spotify-local.js is kept clean)
+/app/Debug/projects/app/assets/spotify-local.js
